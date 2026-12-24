@@ -10,4 +10,5 @@
 npm install
 npm run dev     # http://localhost:5173/steli-demo/
 npm run build
+npm test        # перевірка розрахунку ціни
 ```

@@ -4,6 +4,7 @@ import { area, estimate, lightGrid, LIMITS, message, num, round2, uah, type Room
 import { currentFirm } from './firms'
 
 const firm = currentFirm()
+const veltrixUrl = 'https://www.instagram.com/veltrix_devy/'
 
 const initial: Room = {
   length: 5,
@@ -25,7 +26,10 @@ export default function App() {
   return (
     <>
       <p className="caption-5 bg-surface px-4 py-2 text-center text-muted">
-        Демо від Veltrix. Так може виглядати розрахунок на вашій сторінці.
+        Демо від Veltrix: так може виглядати розрахунок на вашій сторінці.{' '}
+        <a href={veltrixUrl} target="_blank" rel="noreferrer" className="focus-ring rounded text-ink underline underline-offset-4">
+          Хочете такий?
+        </a>
       </p>
 
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 md:px-8">
@@ -124,7 +128,8 @@ export default function App() {
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-3xl border border-line p-5 md:p-6">
+    // На телефоні без рамки: рамка в рамці забирала ширину в плану кімнати.
+    <section className="border-t border-line pt-6 first:border-t-0 first:pt-0 sm:rounded-3xl sm:border sm:p-5 sm:first:border-t sm:first:p-5 md:p-6 md:first:p-6">
       <h2 className="title-1 mb-4 font-semibold">{title}</h2>
       {children}
     </section>
@@ -147,7 +152,7 @@ function Plan({ room }: { room: Room }) {
   return (
     <figure className="rounded-2xl bg-surface p-4">
       <svg
-        viewBox={`-26 -20 ${W + 34} ${H + 28}`}
+        viewBox={`-28 -26 ${W + 36} ${H + 34}`}
         className="mx-auto block h-auto w-full max-w-[460px]"
         role="img"
         aria-label={`План кімнати ${num(room.length)} на ${num(room.width)} метра, площа ${num(area(room))} квадратних метрів`}
@@ -174,10 +179,10 @@ function Plan({ room }: { room: Room }) {
         {Array.from({ length: room.pipes }, (_, i) => (
           <circle key={i} cx={x0 + 8 + i * 9} cy={y0 + h - 8} r={3} className="fill-muted" />
         ))}
-        <text x={x0 + w / 2} y={y0 - 8} textAnchor="middle" className="fill-muted text-[11px] font-medium">
+        <text x={x0 + w / 2} y={y0 - 8} textAnchor="middle" className="fill-muted text-[15px] font-medium tabular-nums sm:text-[12px]">
           {num(room.length)} м
         </text>
-        <text x={x0 - 8} y={y0 + h / 2} textAnchor="middle" transform={`rotate(-90 ${x0 - 8} ${y0 + h / 2})`} className="fill-muted text-[11px] font-medium">
+        <text x={x0 - 8} y={y0 + h / 2} textAnchor="middle" transform={`rotate(-90 ${x0 - 8} ${y0 + h / 2})`} className="fill-muted text-[15px] font-medium tabular-nums sm:text-[12px]">
           {num(room.width)} м
         </text>
       </svg>
@@ -290,7 +295,7 @@ function Order({ room }: { room: Room }) {
   const [phone, setPhone] = useState('')
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({})
   const [sent, setSent] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no')
   const nameRef = useRef<HTMLInputElement>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
   const doneRef = useRef<HTMLDivElement>(null)
@@ -326,20 +331,20 @@ function Order({ room }: { room: Room }) {
             type="button"
             onClick={() =>
               navigator.clipboard.writeText(text).then(
-                () => setCopied(true),
-                () => setCopied(false),
+                () => setCopied('yes'),
+                () => setCopied('failed'),
               )
             }
             className="focus-ring button-sm inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line"
           >
-            {copied ? <CheckIcon size={16} weight="bold" aria-hidden /> : <CopyIcon size={16} weight="bold" aria-hidden />}
-            {copied ? 'Скопійовано' : 'Копіювати'}
+            {copied === 'yes' ? <CheckIcon size={16} weight="bold" aria-hidden /> : <CopyIcon size={16} weight="bold" aria-hidden />}
+            {copied === 'yes' ? 'Скопійовано' : copied === 'failed' ? 'Не вдалося' : 'Копіювати'}
           </button>
           <button
             type="button"
             onClick={() => {
               setSent(false)
-              setCopied(false)
+              setCopied('no')
             }}
             className="focus-ring button-sm min-h-11 rounded-full border border-line"
           >
@@ -353,11 +358,11 @@ function Order({ room }: { room: Room }) {
   return (
     <form onSubmit={submit} noValidate className="mt-5 grid gap-3">
       <Field label="Ім’я" error={errors.name}>
-        {(p) => <input {...p} ref={nameRef} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />}
+        {(p) => <input {...p} ref={nameRef} autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: undefined })) }} />}
       </Field>
       <Field label="Телефон" error={errors.phone}>
         {(p) => (
-          <input {...p} ref={phoneRef} type="tel" autoComplete="tel" placeholder="067 123 45 67" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <input {...p} ref={phoneRef} type="tel" autoComplete="tel" placeholder="067 123 45 67" value={phone} onChange={(e) => { setPhone(e.target.value); setErrors((x) => ({ ...x, phone: undefined })) }} />
         )}
       </Field>
       <button
