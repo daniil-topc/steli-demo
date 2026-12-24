@@ -1,0 +1,127 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Tokens. Contrast on base surface:
+  light  ink #0A0A0A 19.8:1 · muted #6E6E73 5.1:1
+  dark   ink #F5F5F7 19.3:1 · muted #A1A1A6 7.9:1
+*/
+@theme {
+  --font-sans: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --color-canvas: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-raised: #ebebef;
+  --color-ink: #0a0a0a;
+  --color-muted: #6e6e73;
+  --color-line: #e5e5ea;
+  --color-success: #1d7a46;
+  --color-danger: #c42b1c;
+
+  /* Колір фірми приходить із firms.ts через main.tsx */
+  --color-accent: var(--accent-light);
+  --color-on-accent: #ffffff;
+  --color-accent-soft: color-mix(in srgb, var(--accent-light) 8%, transparent);
+  --color-lamp: #ffd66b;
+  --color-glow: rgb(255 214 107 / 0.28);
+}
+
+.dark {
+  --color-canvas: #000000;
+  --color-surface: #181818;
+  --color-raised: #272727;
+  --color-ink: #f5f5f7;
+  --color-muted: #a1a1a6;
+  --color-line: #313131;
+  --color-success: #4cc27e;
+  --color-danger: #ff6b5e;
+  --color-accent: var(--accent-dark);
+  --color-on-accent: #000000;
+  --color-accent-soft: color-mix(in srgb, var(--accent-dark) 14%, transparent);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 16px;
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+p, li, dd {
+  text-wrap: pretty;
+}
+
+/* Named text styles (landing-page-design B1) */
+@utility heading-1 { font-size: var(--text-6xl); line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
+@utility heading-2 { font-size: var(--text-5xl); line-height: 1; font-weight: 600; letter-spacing: -0.025em; }
+@utility heading-3 { font-size: var(--text-4xl); line-height: 2.5rem; font-weight: 600; letter-spacing: -0.02em; }
+@utility heading-4 { font-size: var(--text-3xl); line-height: 2.25rem; font-weight: 600; letter-spacing: -0.015em; }
+@utility heading-5 { font-size: var(--text-2xl); line-height: 2rem; font-weight: 600; letter-spacing: -0.01em; }
+@utility title-1 { font-size: var(--text-xl); line-height: 1.75rem; font-weight: 500; }
+@utility title-2 { font-size: var(--text-lg); line-height: 1.75rem; font-weight: 500; }
+@utility title-3 { font-size: var(--text-base); line-height: 1.5rem; font-weight: 500; }
+@utility body-1 { font-size: var(--text-base); line-height: 1.5rem; font-weight: 600; }
+@utility body-3 { font-size: var(--text-base); line-height: 1.5rem; font-weight: 400; }
+@utility body-5 { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 500; }
+@utility body-6 { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 400; }
+@utility button-md { font-size: var(--text-base); line-height: 1.5rem; font-weight: 600; }
+@utility button-sm { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 600; }
+@utility caption-1 { font-size: var(--text-sm); line-height: 1.25rem; font-weight: 500; }
+@utility caption-3 { font-size: var(--text-xs); line-height: 1rem; font-weight: 600; }
+@utility caption-5 { font-size: var(--text-xs); line-height: 1rem; font-weight: 400; }
+
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Повзунок: доріжка 6px, зона дотику 44px */
+.range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-line) var(--fill));
+}
+.range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--color-line); }
+.range::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--color-accent); }
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+.range::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.25); }
+.range:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 0; border-radius: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
